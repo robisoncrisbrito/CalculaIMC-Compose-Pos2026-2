@@ -29,6 +29,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import br.edu.utfpr.calculaimc_compose.model.ImcViewModel
 import br.edu.utfpr.calculaimc_compose.ui.theme.CalculaIMCComposeTheme
 
 class MainActivity : ComponentActivity() {
@@ -39,7 +41,6 @@ class MainActivity : ComponentActivity() {
             CalculaIMCComposeTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     CalculaIMCScreen(
-                        name = "Android",
                         modifier = Modifier.padding(innerPadding)
                     )
                 }
@@ -49,26 +50,8 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun CalculaIMCScreen(name: String, modifier: Modifier = Modifier) {
-    var peso by rememberSaveable() { mutableStateOf("") }
-    var altura by rememberSaveable { mutableStateOf("") }
-    var resultado by rememberSaveable { mutableStateOf("0.0") }
+fun CalculaIMCScreen( modifier: Modifier = Modifier, viewModel: ImcViewModel = viewModel()) {
 
-    val calcularImc = {
-        val pesoValue = peso.toDoubleOrNull()
-        val alturaValue = altura.toDoubleOrNull()
-
-        if ( pesoValue != null && alturaValue != null) {
-            val imc = pesoValue / (alturaValue * alturaValue)
-            resultado = "%.2f".format(imc)
-        }
-    }
-
-    val limparTela = {
-        peso = ""
-        altura = ""
-        resultado = "0.0"
-    }
 
     Column(
         modifier = modifier
@@ -77,8 +60,8 @@ fun CalculaIMCScreen(name: String, modifier: Modifier = Modifier) {
     ) {
 
         OutlinedTextField(
-            value = peso,
-            onValueChange = { peso = it },
+            value = viewModel.peso,
+            onValueChange = { viewModel.onPesoChange(it) },
             label = { Text("Peso em Kg") },
             modifier = Modifier
                 .padding(8.dp)
@@ -87,8 +70,8 @@ fun CalculaIMCScreen(name: String, modifier: Modifier = Modifier) {
         )
 
         OutlinedTextField(
-            value = altura,
-            onValueChange = { altura = it },
+            value = viewModel.altura,
+            onValueChange = { viewModel.onAlturaChange(it) },
             label = { Text("Altura em m") },
             modifier = Modifier
                 .padding(8.dp)
@@ -96,13 +79,13 @@ fun CalculaIMCScreen(name: String, modifier: Modifier = Modifier) {
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
         )
 
-        if ( resultado.toDouble() > 0 ) {
-            PanelResult(resultado = resultado)
+        if ( viewModel.resultado.toDouble() > 0 ) {
+            PanelResult(resultado = viewModel.resultado)
         }
 
         PanelButtons(
-            onCalcularImc = calcularImc,
-            onLimparTela = limparTela
+            onCalcularImc = {viewModel.calcularImc()},
+            onLimparTela = {viewModel.limparTela()}
         )
 
     }//fim do column
@@ -165,6 +148,6 @@ fun PanelButtons(
 @Composable
 fun CalculaIMCScreenPreview() {
     CalculaIMCComposeTheme {
-        CalculaIMCScreen("Android")
+        CalculaIMCScreen()
     }
 }
