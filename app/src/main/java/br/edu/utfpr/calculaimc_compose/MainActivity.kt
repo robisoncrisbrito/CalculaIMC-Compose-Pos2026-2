@@ -4,6 +4,10 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -30,6 +34,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
 import br.edu.utfpr.calculaimc_compose.model.ImcViewModel
 import br.edu.utfpr.calculaimc_compose.ui.theme.CalculaIMCComposeTheme
 
@@ -39,23 +46,60 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             CalculaIMCComposeTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+
+                val navController = rememberNavController()
+
+                NavHost( navController = navController, startDestination = "home") {
+
+                    composable(
+                        "home",
+                        exitTransition = {
+                            slideOutHorizontally(targetOffsetX = { -it }) + fadeOut()
+                        },
+                        popEnterTransition = {
+                            slideInHorizontally(initialOffsetX = { -it }) + fadeIn()
+                        }
+                    ) {
+
+
+
+                        CalculaIMCScreen(
+                            onNavigateToDeveloper = {
+                                navController.navigate("developer")
+                            }
+                        )
+                    }
+
+                    composable("developer") {
+                        DeveloperScreen()
+                    }
+
+
+                }
+
+
+                /* Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     CalculaIMCScreen(
                         modifier = Modifier.padding(innerPadding)
-                    )
-                }
+                    )*/
+
+
             }
         }
     }
 }
 
 @Composable
-fun CalculaIMCScreen( modifier: Modifier = Modifier, viewModel: ImcViewModel = viewModel()) {
-
+fun CalculaIMCScreen(
+    modifier: Modifier = Modifier,
+    viewModel: ImcViewModel = viewModel(),
+    onNavigateToDeveloper: () -> Unit
+) {
 
     Column(
         modifier = modifier
-            .fillMaxSize(),
+            .fillMaxSize()
+            .padding(top=32.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
 
@@ -87,6 +131,17 @@ fun CalculaIMCScreen( modifier: Modifier = Modifier, viewModel: ImcViewModel = v
             onCalcularImc = {viewModel.calcularImc()},
             onLimparTela = {viewModel.limparTela()}
         )
+
+        Button (
+            onClick = onNavigateToDeveloper,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(8.dp)
+        )
+        {
+            Text("Sobre o desenvolvedor" )
+        }
+
 
     }//fim do column
 }//fim do CalculaIMCScreen
@@ -144,10 +199,55 @@ fun PanelButtons(
 
 }
 
+@Composable
+fun DeveloperScreen( modifier: Modifier = Modifier) {
+
+    Column(
+        modifier = modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text( "Desenvolvido por: ")
+        Text(
+            text = "posmoveis-pb@utfpr.edu.br",
+            style = MaterialTheme.typography.headlineMedium
+        )
+    }
+}
+
+
+
 @Preview(showBackground = true)
 @Composable
 fun CalculaIMCScreenPreview() {
     CalculaIMCComposeTheme {
-        CalculaIMCScreen()
+        CalculaIMCScreen(onNavigateToDeveloper = {})
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun PanelResultPreview() {
+    CalculaIMCComposeTheme {
+        PanelResult(resultado = "24.50")
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun PanelButtonsPreview() {
+    CalculaIMCComposeTheme {
+        PanelButtons(
+            onCalcularImc = {},
+            onLimparTela = {}
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun DeveloperScreenPreview() {
+    CalculaIMCComposeTheme {
+        DeveloperScreen()
     }
 }
